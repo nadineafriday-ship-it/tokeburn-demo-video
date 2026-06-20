@@ -32,6 +32,7 @@ async function loadConfigs() {
   const { productDemo } = await imp("src/config/product-demo.ts");
   const { onboarding } = await imp("src/config/onboarding.ts");
   const { SNIPPETS } = await imp("src/config/snippets.ts");
+  const { REELS } = await imp("src/config/reels.ts");
   const { TEASERS } = await imp("src/config/teasers.ts");
 
   /** @type {{config: any, out: string}[]} */
@@ -41,15 +42,18 @@ async function loadConfigs() {
   jobs.push({ config: productDemo, out: `out/${productDemo.id}.mp4` });
   jobs.push({ config: onboarding, out: `out/${onboarding.id}.mp4` });
 
-  // 3: snippets, both aspects.
+  // 3a: feature snippets, 16:9 motion (landing / YouTube).
   for (const def of SNIPPETS) {
     jobs.push({ config: { ...def, aspectRatio: "16:9" }, out: `out/snippets/${def.id}-16x9.mp4` });
-    jobs.push({ config: { ...def, aspectRatio: "9:16" }, out: `out/snippets/${def.id}-9x16.mp4` });
+  }
+  // 3b: feature snippets, 9:16 iPhone reels (real footage, for X / verticals).
+  for (const cfg of REELS) {
+    jobs.push({ config: cfg, out: `out/snippets/${cfg.id}-9x16.mp4` });
   }
 
-  // 4: teasers, 9:16 only.
-  for (const def of TEASERS) {
-    jobs.push({ config: { ...def, aspectRatio: "9:16" }, out: `out/teasers/${def.id}-9x16.mp4` });
+  // 4: teaser reels, 9:16.
+  for (const cfg of TEASERS) {
+    jobs.push({ config: cfg, out: `out/teasers/${cfg.id}-9x16.mp4` });
   }
 
   return jobs;

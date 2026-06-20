@@ -176,6 +176,21 @@ export type StillScene = {
   caption?: string;
 };
 
+/** Real product footage inside an iPhone frame: the vertical reel format. */
+export type PhoneScene = {
+  kind: "phone";
+  durationInSeconds: number;
+  /** Mobile screen recording under /public (e.g. "footage/m-earner-dashboard.mp4"). */
+  src: string;
+  startFromSeconds?: number;
+  /** Content aspect (width/height) of the recording. Default 480/1040. */
+  srcAspect?: number;
+  /** Tracked-caps label above the phone. */
+  eyebrow?: string;
+  /** Bold caption below the phone. */
+  caption?: string;
+};
+
 export type Scene =
   | StatScene
   | TitleScene
@@ -185,7 +200,8 @@ export type Scene =
   | ShareScene
   | CtaScene
   | FootageScene
-  | StillScene;
+  | StillScene
+  | PhoneScene;
 
 export type SceneConfig = {
   /** Slug, and the output filename stem. */

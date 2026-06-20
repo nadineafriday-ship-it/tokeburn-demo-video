@@ -11,7 +11,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 const [rel, exportName, ...frames] = process.argv.slice(2);
 const mod = await import(pathToFileURL(path.resolve(root, rel)).href);
-const config = mod[exportName] ?? mod.default;
+// exportName supports "NAME" or "NAME.<index>" for arrays (e.g. "TEASERS.0").
+let config;
+if (exportName.includes(".")) {
+  const [arr, idx] = exportName.split(".");
+  config = mod[arr][Number(idx)];
+} else {
+  config = mod[exportName] ?? mod.default;
+}
 
 const browserExecutable = await resolveBrowserExecutable();
 const serveUrl = await bundle({

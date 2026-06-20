@@ -1,6 +1,7 @@
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT, type World } from "../brand/tokens";
+import { PhoneFrame, usePhoneEnter } from "../components/PhoneFrame";
 import type { Persona } from "../brand/tokens";
 import {
   AuditScene as AuditSceneT,
@@ -8,6 +9,7 @@ import {
   CtaScene as CtaSceneT,
   LeaderboardScene as LeaderboardSceneT,
   Scene,
+  PhoneScene as PhoneSceneT,
   ShareScene as ShareSceneT,
   StatScene as StatSceneT,
   TitleScene as TitleSceneT,
@@ -510,6 +512,59 @@ const ShareScene: React.FC<{ scene: ShareSceneT; world: World; persona: Persona 
 };
 
 /* ------------------------------------------------------------------ */
+/* Phone reel — real product footage inside an iPhone frame            */
+/* ------------------------------------------------------------------ */
+
+const PhoneSceneView: React.FC<{ scene: PhoneSceneT; world: World }> = ({ scene, world }) => {
+  const k = useK();
+  const { fps, height } = useVideoConfig();
+  const { op, scale } = usePhoneEnter();
+  const aspect = scene.srcAspect ?? 480 / 1040;
+  // Fill most of the canvas height, leaving room for eyebrow + caption.
+  const screenHeight = Math.min(height * 0.74, 1380 * k);
+
+  return (
+    <Frame world={world} align="center">
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 30 * k }}>
+        {scene.eyebrow ? (
+          <div style={{ opacity: op }}>
+            <Eyebrow text={scene.eyebrow} world={world} style={{ textAlign: "center" }} />
+          </div>
+        ) : null}
+        <div style={{ transform: `scale(${scale})`, opacity: op }}>
+          <PhoneFrame screenHeight={screenHeight} aspect={aspect}>
+            <OffthreadVideo
+              src={staticFile(scene.src)}
+              startFrom={Math.round((scene.startFromSeconds ?? 0) * fps)}
+              muted
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          </PhoneFrame>
+        </div>
+        {scene.caption ? (
+          <div
+            style={{
+              opacity: op,
+              fontFamily: FONT.sans,
+              fontWeight: 600,
+              fontSize: 44 * k,
+              letterSpacing: "-0.02em",
+              color: world.ink,
+              textAlign: "center",
+              maxWidth: 900 * k,
+            }}
+          >
+            <MonoNumbers sansWeight={600} monoWeight={600}>
+              {scene.caption}
+            </MonoNumbers>
+          </div>
+        ) : null}
+      </div>
+    </Frame>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* CTA                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -588,6 +643,8 @@ export const SceneRenderer: React.FC<{ scene: Scene; world: World; persona: Pers
       return <LeaderboardScene scene={scene} world={world} persona={persona} />;
     case "share":
       return <ShareScene scene={scene} world={world} persona={persona} />;
+    case "phone":
+      return <PhoneSceneView scene={scene} world={world} />;
     case "cta":
       return <CtaScene scene={scene} world={world} />;
     default:
