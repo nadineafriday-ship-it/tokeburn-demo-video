@@ -9,7 +9,10 @@ import { FONT_FACE_CSS } from "./font-faces";
  * report ready so the first frame is never measured against a fallback.
  */
 const handle = delayRender("Loading Geist + Geist Mono", {
-  timeoutInMilliseconds: 120000,
+  // Generous: long renders periodically reload the page, which re-runs this
+  // module. A high ceiling keeps a slow reload (under CPU load) from tripping
+  // the delayRender timeout. The faces are data URLs, so loading is local.
+  timeoutInMilliseconds: 300000,
 });
 
 if (typeof document !== "undefined") {

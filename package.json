@@ -7,6 +7,8 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "node scripts/render.mjs",
+    "render:all": "node scripts/render-all.mjs",
+    "typecheck": "tsc --noEmit",
     "record": "node stage1-recorder/record.mjs",
     "make-placeholders": "node scripts/make-placeholder-assets.mjs"
   },

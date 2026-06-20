@@ -84,6 +84,128 @@ export type VideoConfig = {
   musicVolume?: number;
 };
 
+/* ================================================================== */
+/* Scene system — the reusable engine behind all four deliverables.    */
+/* The legacy VideoConfig above still drives the two original example   */
+/* cuts; SceneConfig drives the product demo, onboarding, snippets and  */
+/* teasers. Both render through one Remotion project.                   */
+/* ================================================================== */
+
+/** A single animated stat (the $/Mt reveal, the multiplier moment, a teaser). */
+export type StatScene = {
+  kind: "stat";
+  durationInSeconds: number;
+  /** Tracked-caps eyebrow above the number, e.g. "YOUR $/Mt · LAST 30 DAYS". */
+  eyebrow?: string;
+  /** The figure. Numbers count up; strings render as-is. */
+  value: number | string;
+  prefix?: string;
+  unit?: string;
+  decimals?: number;
+  /** Optional verdict / tier pill under the number (Keep, Converter, ...). */
+  pill?: string;
+  /** Short supporting line under the number. */
+  sub?: string;
+  /** Count a numeric value up from 0. Default true for numbers. */
+  countUp?: boolean;
+};
+
+/** Title / hook card: wordmark + headline + optional sub. */
+export type TitleScene = {
+  kind: "title";
+  durationInSeconds: number;
+  eyebrow?: string;
+  headline: string;
+  sub?: string;
+};
+
+/** The connect-platforms moment: the five sources light up, then unify. */
+export type ConnectScene = {
+  kind: "connect";
+  durationInSeconds: number;
+  caption?: string;
+  /** Headline figure shown once unified, e.g. the raw token volume. */
+  totalLabel?: string;
+  totalValue?: string;
+};
+
+/** Stack Audit: subscription rows with Keep / Watch / Cut verdicts. */
+export type AuditScene = {
+  kind: "audit";
+  durationInSeconds: number;
+  caption?: string;
+};
+
+/** Leaderboard: ranked rows, current user highlighted. */
+export type LeaderboardScene = {
+  kind: "leaderboard";
+  durationInSeconds: number;
+  caption?: string;
+  board: "dpm" | "volume";
+  title?: string;
+};
+
+/** Live Wrapped share card, built from the data (no PNG needed). */
+export type ShareScene = {
+  kind: "share";
+  durationInSeconds: number;
+  caption?: string;
+};
+
+/** Outro CTA. */
+export type CtaScene = {
+  kind: "cta";
+  durationInSeconds: number;
+  headline: string;
+  cta?: string;
+  ask?: string;
+};
+
+/** Real product footage / still (footage-ready; drops in Stage 1 output). */
+export type FootageScene = {
+  kind: "footage";
+  durationInSeconds: number;
+  src: string;
+  caption?: string;
+  startFromSeconds?: number;
+};
+export type StillScene = {
+  kind: "still";
+  durationInSeconds: number;
+  src: string;
+  caption?: string;
+};
+
+export type Scene =
+  | StatScene
+  | TitleScene
+  | ConnectScene
+  | AuditScene
+  | LeaderboardScene
+  | ShareScene
+  | CtaScene
+  | FootageScene
+  | StillScene;
+
+export type SceneConfig = {
+  /** Slug, and the output filename stem. */
+  id: string;
+  /** earner -> Converter green, burner -> Compounder blue. */
+  persona: Persona;
+  aspectRatio: AspectRatio;
+  fps?: number;
+  scenes: Scene[];
+  /** "demo numbers · the math is real" overlay. Default true. */
+  demoTag?: boolean;
+  music?: boolean;
+  musicSrc?: string;
+  musicVolume?: number;
+};
+
+export function sceneTotalSeconds(config: SceneConfig): number {
+  return config.scenes.reduce((s, sc) => s + sc.durationInSeconds, 0);
+}
+
 export const DIMENSIONS: Record<AspectRatio, { width: number; height: number }> =
   {
     "16:9": { width: 1920, height: 1080 },

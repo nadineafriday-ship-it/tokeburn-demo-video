@@ -1,14 +1,18 @@
 import React from "react";
 import { Composition } from "remotion";
 import { MarketingVideo } from "./components/MarketingVideo";
+import { SceneVideo } from "./components/SceneVideo";
 import { PlaceholderWalk } from "./components/PlaceholderWalk";
 import {
   DEFAULT_FPS,
   DIMENSIONS,
+  sceneTotalSeconds,
   totalSeconds,
+  type SceneConfig,
   type VideoConfig,
 } from "./config/types";
 import { earnerTweet } from "./config/earner-tweet";
+import { productDemo } from "./config/product-demo";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -33,6 +37,32 @@ export const RemotionRoot: React.FC = () => {
           const { width, height } = DIMENSIONS[config.aspectRatio];
           return {
             durationInFrames: Math.round(totalSeconds(config) * fps),
+            fps,
+            width,
+            height,
+          };
+        }}
+      />
+
+      {/*
+        Scene-driven composition: the product demo, onboarding, feature
+        snippets and teaser reels all render here. Width/height/duration come
+        from the SceneConfig via calculateMetadata.
+      */}
+      <Composition
+        id="SceneVideo"
+        component={SceneVideo}
+        durationInFrames={900}
+        fps={DEFAULT_FPS}
+        width={1920}
+        height={1080}
+        defaultProps={{ config: productDemo }}
+        calculateMetadata={({ props }) => {
+          const config = props.config as SceneConfig;
+          const fps = config.fps ?? DEFAULT_FPS;
+          const { width, height } = DIMENSIONS[config.aspectRatio];
+          return {
+            durationInFrames: Math.round(sceneTotalSeconds(config) * fps),
             fps,
             width,
             height,
