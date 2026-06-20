@@ -1,0 +1,31 @@
+{
+  "name": "tokeburn-demo-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone, config-driven marketing video pipeline for Tokeburn demos: Playwright recorder (Stage 1) -> Remotion render (Stage 2).",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "node scripts/render.mjs",
+    "record": "node stage1-recorder/record.mjs",
+    "make-placeholders": "node scripts/make-placeholder-assets.mjs"
+  },
+  "dependencies": {
+    "@fontsource/geist-mono": "^5.2.8",
+    "@fontsource/geist-sans": "^5.2.5",
+    "@remotion/bundler": "4.0.420",
+    "@remotion/cli": "4.0.420",
+    "@remotion/fonts": "4.0.420",
+    "@remotion/renderer": "4.0.420",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.420"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^149.0.0",
+    "@types/react": "18.3.12",
+    "playwright": "^1.61.0",
+    "pngjs": "7.0.0",
+    "typescript": "5.6.3"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+out/
+.remotion/
+
+# Generated placeholder assets (regenerate with: npm run make-placeholders).
+# Real Stage 1 output also lands here. Fonts are committed (brand-locked).
+public/footage/
+public/stills/
+public/share-cards/
+public/music/
+!public/fonts/
